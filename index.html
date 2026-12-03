@@ -2,13 +2,785 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101810">
-  <title>MCEdit</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101810">
+<meta name="description" content="MCEdit — explore Minecraft, learn, and find downloads.">
+<title>MCEdit — Minecraft, made simple</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#0d120f;
+  --panel:#141c17;
+  --panel2:#1a241e;
+  --text:#edf5ee;
+  --muted:#9eafa2;
+  --line:#29372e;
+  --green:#65d987;
+  --blue:#78a9ff;
+}
+
+:root.light {
+  color-scheme:light;
+  --bg:#f4f8f4;
+  --panel:#fff;
+  --panel2:#edf4ee;
+  --text:#17231a;
+  --muted:#627267;
+  --line:#dce7de;
+  --green:#198b43;
+  --blue:#286bd1;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;
+}
+
+button,a { font:inherit; }
+a { color:inherit;text-decoration:none; }
+button { color:inherit;cursor:pointer; }
+
+.sidebar {
+  position:fixed;
+  inset:0 auto 0 0;
+  width:250px;
+  padding:28px 18px;
+  background:var(--panel);
+  border-right:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  z-index:5;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:4px 10px 34px;
+  font-size:21px;
+  font-weight:850;
+}
+
+.brand-mark {
+  width:36px;
+  height:36px;
+  border-radius:11px;
+  background:var(--green);
+  display:grid;
+  place-items:center;
+  color:#092011;
+  font-weight:900;
+}
+
+.nav-label {
+  padding:0 12px;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  margin-bottom:9px;
+}
+
+.nav { display:grid;gap:6px; }
+
+.nav button {
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  text-align:left;
+  padding:12px 13px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-weight:650;
+}
+
+.nav button:hover {
+  background:var(--panel2);
+  color:var(--text);
+}
+
+.nav button.active {
+  background:color-mix(in srgb,var(--green) 14%,transparent);
+  color:var(--green);
+}
+
+.nav-icon { width:21px;text-align:center;font-size:18px; }
+
+.side-bottom { margin-top:auto; }
+
+.side-note {
+  padding:15px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.side-note strong {
+  display:block;
+  color:var(--text);
+  font-size:13px;
+}
+
+.main {
+  margin-left:250px;
+  min-height:100vh;
+}
+
+.topbar {
+  height:72px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 clamp(22px,5vw,64px);
+  background:var(--bg);
+  position:sticky;
+  top:0;
+  z-index:3;
+}
+
+.crumb { color:var(--muted);font-size:13px; }
+
+.theme {
+  border:1px solid var(--line);
+  background:var(--panel);
+  border-radius:11px;
+  padding:9px 13px;
+}
+
+.content {
+  max-width:1120px;
+  margin:auto;
+  padding:48px clamp(22px,5vw,64px) 90px;
+}
+
+.page { display:none; }
+.page.active { display:block; }
+
+.eyebrow {
+  color:var(--green);
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:1.7px;
+  text-transform:uppercase;
+}
+
+.hero {
+  padding:clamp(28px,5vw,58px);
+  border:1px solid var(--line);
+  border-radius:25px;
+  background:
+    radial-gradient(ellipse at 85% 15%,#65d98722,transparent 42%),
+    linear-gradient(135deg,var(--panel),var(--panel2));
+}
+
+.hero h1 {
+  font-size:clamp(36px,5vw,62px);
+  line-height:1.04;
+  letter-spacing:-2.8px;
+  max-width:670px;
+  margin:14px 0;
+}
+
+.hero h1 span { color:var(--green); }
+
+.hero p {
+  max-width:560px;
+  color:var(--muted);
+  font-size:16px;
+  margin:0 0 25px;
+}
+
+.actions { display:flex;gap:10px;flex-wrap:wrap; }
+
+.btn {
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:11px 17px;
+  font-weight:750;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  transition:.2s;
+}
+
+.btn:hover { transform:translateY(-2px); }
+
+.btn.primary {
+  background:var(--green);
+  border-color:var(--green);
+  color:#092011;
+}
+
+.btn.secondary {
+  background:var(--panel);
+}
+
+.section-head {
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  margin:43px 0 16px;
+}
+
+.section-head h2 {
+  font-size:23px;
+  margin:0;
+}
+
+.section-head p {
+  color:var(--muted);
+  margin:4px 0 0;
+  font-size:13px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+
+.tile,.download-card,.learn-card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:20px;
+}
+
+.tile-icon {
+  width:39px;
+  height:39px;
+  display:grid;
+  place-items:center;
+  background:var(--panel2);
+  border-radius:12px;
+  font-size:20px;
+  margin-bottom:15px;
+}
+
+.tile h3,.download-card h3 {
+  margin:0 0 6px;
+  font-size:16px;
+}
+
+.tile p,.download-card p,.learn-card p {
+  margin:0;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.tile a,.learn-card a {
+  display:inline-block;
+  margin-top:13px;
+  color:var(--green);
+  font-size:13px;
+  font-weight:750;
+}
+
+.wide-card {
+  margin-top:15px;
+  padding:22px;
+  border-radius:17px;
+  border:1px solid var(--line);
+  background:var(--panel2);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+}
+
+.wide-card p {
+  color:var(--muted);
+  margin:4px 0 0;
+  font-size:13px;
+}
+
+.page-title {
+  font-size:36px;
+  letter-spacing:-1.5px;
+  margin:8px 0 5px;
+}
+
+.page-intro {
+  color:var(--muted);
+  margin:0 0 28px;
+}
+
+.download-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+
+.download-card { padding:25px; }
+
+.android {
+  background:linear-gradient(145deg,#55d77e18,var(--panel));
+}
+
+.windows {
+  background:linear-gradient(145deg,#5797ff18,var(--panel));
+}
+
+.platform-icon {
+  width:52px;
+  height:52px;
+  border-radius:15px;
+  display:grid;
+  place-items:center;
+  font-size:27px;
+  background:var(--panel2);
+  margin:16px 0;
+}
+
+.platform-tag {
+  font-size:10px;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  font-weight:850;
+  color:var(--muted);
+}
+
+.download-card h3 { font-size:22px; }
+
+.download-card p {
+  min-height:43px;
+  margin:8px 0 18px;
+}
+
+.download-card .btn { width:100%; }
+
+.android .btn {
+  background:#65d987;
+  color:#092011;
+  border-color:#65d987;
+}
+
+.windows .btn {
+  background:#78a9ff;
+  color:#091a36;
+  border-color:#78a9ff;
+}
+
+.info {
+  margin-top:17px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:16px 18px;
+  color:var(--muted);
+  font-size:13px;
+  background:var(--panel);
+}
+
+.info strong { color:var(--text); }
+
+.learn-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+
+.learn-card h3 { margin:0 0 7px; }
+
+.footer {
+  margin-top:55px;
+  padding-top:20px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:12px;
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.mobile-brand { display:none; }
+
+@media(max-width:850px) {
+  .sidebar { width:215px; }
+  .main { margin-left:215px; }
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+@media(max-width:640px) {
+  .sidebar {
+    inset:auto 0 0;
+    width:auto;
+    height:67px;
+    padding:6px 10px;
+    border-right:0;
+    border-top:1px solid var(--line);
+    background:var(--panel);
+  }
+
+  .brand,.nav-label,.side-bottom { display:none; }
+
+  .nav {
+    height:100%;
+    display:flex;
+    justify-content:space-around;
+    gap:4px;
+  }
+
+  .nav button {
+    flex:1;
+    justify-content:center;
+    flex-direction:column;
+    gap:1px;
+    padding:5px 2px;
+    font-size:10px;
+  }
+
+  .nav-icon { font-size:18px; }
+
+  .main { margin-left:0; }
+
+  .topbar {
+    height:58px;
+    padding:0 19px;
+  }
+
+  .mobile-brand {
+    display:block;
+    font-weight:850;
+  }
+
+  .content { padding:25px 17px 100px; }
+
+  .hero {
+    border-radius:19px;
+    padding:27px 22px;
+  }
+
+  .hero h1 {
+    font-size:42px;
+    letter-spacing:-2px;
+  }
+
+  .hero p { font-size:14px; }
+
+  .grid,.download-grid,.learn-grid {
+    grid-template-columns:1fr;
+  }
+
+  .section-head { margin-top:32px; }
+
+  .wide-card {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .page-title { font-size:31px; }
+}
+</style>
 </head>
+
 <body>
-  <h1>MCEdit</h1>
-  <p>Your Minecraft download hub is coming soon.</p>
+
+<aside class="sidebar">
+  <a class="brand" href="#">
+    <span class="brand-mark">M</span> MCEdit
+  </a>
+
+  <div class="nav-label">Workspace</div>
+
+  <nav class="nav">
+    <button class="active" data-page="home">
+      <span class="nav-icon">⌂</span>Home
+    </button>
+
+    <button data-page="downloads">
+      <span class="nav-icon">⇩</span>Downloads
+    </button>
+
+    <button data-page="learn">
+      <span class="nav-icon">▤</span>Learn Minecraft
+    </button>
+  </nav>
+
+  <div class="side-bottom">
+    <div class="side-note">
+      <strong>Made for Minecraft players</strong>
+      A simpler place to explore the game and find your downloads.
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <span class="mobile-brand">MCEdit</span>
+  <span class="crumb" id="crumb">Home / Explore</span>
+  <button class="theme" id="themeToggle">☼ Theme</button>
+</header>
+
+<div class="content">
+
+<!-- HOME PAGE -->
+<section class="page active" id="page-home">
+
+  <div class="hero">
+    <div class="eyebrow">Your Minecraft starting point</div>
+
+    <h1>More Minecraft.<br><span>Less searching.</span></h1>
+
+    <p>
+      Explore the world of Minecraft, learn the basics,
+      and find the right version for your device —
+      all in one simple place.
+    </p>
+
+    <div class="actions">
+      <button class="btn primary" data-go="downloads">
+        Explore downloads →
+      </button>
+
+      <button class="btn secondary" data-go="learn">
+        Learn about Minecraft
+      </button>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div>
+      <h2>Explore Minecraft</h2>
+      <p>A few things that make the game what it is.</p>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <article class="tile">
+      <div class="tile-icon">🌍</div>
+      <h3>An open world</h3>
+      <p>Explore forests, oceans, caves, villages, and countless different landscapes.</p>
+      <a href="https://www.minecraft.net/en-us/about-minecraft" target="_blank">Discover Minecraft ↗</a>
+    </article>
+
+    <article class="tile">
+      <div class="tile-icon">⛏️</div>
+      <h3>Survival mode</h3>
+      <p>Gather resources, craft tools, build shelter, and see how long you can survive.</p>
+      <a href="https://www.minecraft.net/en-us" target="_blank">Visit Minecraft.net ↗</a>
+    </article>
+
+    <article class="tile">
+      <div class="tile-icon">🧱</div>
+      <h3>Creative mode</h3>
+      <p>Build almost anything you can imagine with access to blocks and flying.</p>
+      <a href="https://www.minecraft.net/en-us" target="_blank">Explore the game ↗</a>
+    </article>
+
+  </div>
+
+  <div class="wide-card">
+    <div>
+      <strong>Looking for Minecraft?</strong>
+      <p>Choose your platform and check the available download options.</p>
+    </div>
+    <button class="btn primary" data-go="downloads">Go to downloads →</button>
+  </div>
+
+</section>
+
+
+<!-- DOWNLOADS PAGE -->
+<section class="page" id="page-downloads">
+
+  <div class="eyebrow">Get the game</div>
+
+  <h1 class="page-title">Downloads</h1>
+
+  <p class="page-intro">
+    Choose the platform you want to use.
+    Check compatibility and installation instructions before downloading.
+  </p>
+
+  <div class="download-grid">
+
+    <article class="download-card android">
+      <div class="platform-tag">Mobile · Android</div>
+      <div class="platform-icon">🤖</div>
+      <h3>Android</h3>
+      <p>Find Minecraft for Android devices. Check the version and device compatibility before installing.</p>
+      <button class="btn" data-platform="android">View Android options →</button>
+    </article>
+
+    <article class="download-card windows">
+      <div class="platform-tag">Desktop · Windows</div>
+      <div class="platform-icon">▦</div>
+      <h3>Windows</h3>
+      <p>Minecraft for Windows on PC. Review the requirements and installation guide.</p>
+      <button class="btn" data-platform="windows">View Windows options →</button>
+    </article>
+
+  </div>
+
+  <div class="info" id="downloadInfo">
+    <strong>Choose a platform to continue.</strong><br>
+    Available files and installation instructions will appear here.
+  </div>
+
+  <div class="section-head">
+    <div>
+      <h2>Before you download</h2>
+      <p>A couple of quick checks can save you trouble.</p>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <article class="tile">
+      <div class="tile-icon">📱</div>
+      <h3>Check compatibility</h3>
+      <p>Make sure the version supports your device and operating system.</p>
+    </article>
+
+    <article class="tile">
+      <div class="tile-icon">🛡️</div>
+      <h3>Use trusted files</h3>
+      <p>Only install files from sources you trust. Avoid unknown mirrors.</p>
+    </article>
+
+    <article class="tile">
+      <div class="tile-icon">📖</div>
+      <h3>Read the guide</h3>
+      <p>Follow the installation steps for your platform instead of guessing.</p>
+    </article>
+
+  </div>
+
+</section>
+
+
+<!-- LEARN PAGE -->
+<section class="page" id="page-learn">
+
+  <div class="eyebrow">Start exploring</div>
+
+  <h1 class="page-title">Learn Minecraft</h1>
+
+  <p class="page-intro">
+    New to Minecraft, or just want to understand more?
+    Start with these topics.
+  </p>
+
+  <div class="learn-grid">
+
+    <article class="learn-card">
+      <h3>🌱 What is Minecraft?</h3>
+      <p>Minecraft is a sandbox game about exploring, gathering resources, crafting, and building in a world made of blocks.</p>
+      <a href="https://www.minecraft.net/en-us/about-minecraft" target="_blank">Official overview ↗</a>
+    </article>
+
+    <article class="learn-card">
+      <h3>🧭 Game modes</h3>
+      <p>Survival focuses on gathering and staying safe. Creative gives you freedom to build with unlimited resources.</p>
+      <a href="https://www.minecraft.net/en-us" target="_blank">Explore Minecraft ↗</a>
+    </article>
+
+    <article class="learn-card">
+      <h3>🪓 Crafting and tools</h3>
+      <p>Combine materials to make tools, useful items, and equipment for your adventures.</p>
+      <a href="https://www.minecraft.net/en-us" target="_blank">Minecraft website ↗</a>
+    </article>
+
+    <article class="learn-card">
+      <h3>🌐 Play with friends</h3>
+      <p>Multiplayer lets you explore and build with other players. Choose servers and communities carefully.</p>
+      <a href="https://www.minecraft.net/en-us/realms" target="_blank">Learn about Realms ↗</a>
+    </article>
+
+  </div>
+
+</section>
+
+
+<footer class="footer">
+  <span>© <span id="year"></span> MCEdit</span>
+  <span>Fan-made project · Not an official Minecraft website</span>
+</footer>
+
+</div>
+</main>
+
+<script>
+const pages = ['home','downloads','learn'];
+
+const labels = {
+  home:'Home / Explore',
+  downloads:'Downloads / Choose platform',
+  learn:'Learn Minecraft / Guides'
+};
+
+function showPage(name) {
+  if (!pages.includes(name)) return;
+
+  document.querySelectorAll('.page').forEach(page => {
+    page.classList.toggle('active', page.id === 'page-' + name);
+  });
+
+  document.querySelectorAll('[data-page]').forEach(button => {
+    button.classList.toggle('active', button.dataset.page === name);
+  });
+
+  document.getElementById('crumb').textContent = labels[name];
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.querySelectorAll('[data-page]').forEach(button => {
+  button.addEventListener('click', () => showPage(button.dataset.page));
+});
+
+document.querySelectorAll('[data-go]').forEach(button => {
+  button.addEventListener('click', () => showPage(button.dataset.go));
+});
+
+document.querySelectorAll('[data-platform]').forEach(button => {
+  button.addEventListener('click', () => {
+    const platform = button.dataset.platform;
+    const info = document.getElementById('downloadInfo');
+
+    if (platform === 'android') {
+      info.innerHTML = '<strong>Android downloads</strong><br>Architecture and version options will be listed here. Download links are not connected yet.';
+    } else {
+      info.innerHTML = '<strong>Windows downloads</strong><br>Windows installer options and setup instructions will be listed here. Download links are not connected yet.';
+    }
+
+    info.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+});
+
+// Theme setting
+const root = document.documentElement;
+const saved = localStorage.getItem('mcedit-theme');
+
+if (saved === 'light' || saved === 'dark') {
+  root.classList.toggle('light', saved === 'light');
+}
+
+document.getElementById('themeToggle').addEventListener('click', () => {
+  root.classList.toggle('light');
+
+  localStorage.setItem(
+    'mcedit-theme',
+    root.classList.contains('light') ? 'light' : 'dark'
+  );
+});
+
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
 </body>
 </html>
